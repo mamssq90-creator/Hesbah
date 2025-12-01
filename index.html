@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8" />
+  <title>HASBUH Cloud</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- ==== CSS داخل نفس الملف ==== -->
+  <style>
+    * { box-sizing: border-box; font-family: "Tahoma", system-ui; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      direction: rtl;
+      background: #0f172a;
+      color: #0f172a;
+    }
+
+    /* شريط علوي */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: #020617;
+      color: #e5e7eb;
+      padding: 10px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #1f2937;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-circle {
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      background: conic-gradient(from 120deg,#22d3ee,#38bdf8,#0ea5e9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #0f172a;
+      font-weight: bold;
+    }
+
+    .logo-text { display: flex; flex-direction: column; }
+    .logo-title { font-weight: 700; letter-spacing: 3px; font-size: 17px; }
+    .logo-sub { font-size: 11px; color: #9ca3af; }
+
+    .topbar-right { display: flex; align-items: center; gap: 8px; }
+
+    /* أزرار */
+    .btn-primary,
+    .btn-outline {
+      border-radius: 999px;
+      padding: 8px 18px;
+      border: none;
+      cursor: pointer;
+      font-size: 13px;
+    }
+
+    .btn-primary {
+      background: #22d3ee;
+      color: #020617;
+      font-weight: 600;
+    }
+    .btn-primary:hover { filter: brightness(1.07); }
+
+    .btn-outline {
+      border: 1px solid #4b5563;
+      color: #e5e7eb;
+      background: transparent;
+    }
+    .btn-outline:hover { background: #111827; }
+
+    /* تخطيط رئيسي */
+    .app-layout {
+      min-height: calc(100vh - 80px);
+      padding: 24px 16px 40px;
+      background: radial-gradient(circle at top left,#1e293b,#020617 50%);
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .card {
+      background: #f9fafb;
+      border-radius: 18px;
+      padding: 22px 20px;
+      box-shadow: 0 18px 35px rgba(15,23,42,0.35);
+    }
+
+    /* بطاقة تسجيل الدخول */
+    .login-card {
+      width: 100%;
+      max-width: 380px;
+    }
+
+    .login-card h2 { margin-top: 0; margin-bottom: 8px; }
+
+    .field-label {
+      display: block;
+      text-align: right;
+      font-size: 13px;
+      margin-top: 10px;
+      margin-bottom: 4px;
+    }
+
+    .field-input {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      font-size: 13px;
+    }
+
+    .field-input:focus {
+      outline: none;
+      border-color: #0ea5e9;
+      box-shadow: 0 0 0 2px rgba(14,165,233,0.25);
+    }
+
+    .muted { font-size: 12px; color: #6b7280; margin-top: 0; }
+    .small { font-size: 11px; }
+    .hint { margin-top: 8px; font-size: 11px; color: #6b7280; }
+
+    /* شبكة التطبيق بعد الدخول */
+    .app-grid {
+      display: grid;
+      grid-template-columns: minmax(0,0.9fr) minmax(0,1.2fr);
+      gap: 20px;
+      width: 100%;
+      max-width: 950px;
+    }
+
+    @media (max-width: 880px) {
+      .app-grid { grid-template-columns: 1fr; }
+    }
+
+    /* لوحة الإحصائيات */
+    .stats-card h2 { margin-top: 0; }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2,minmax(0,1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .stat-box {
+      background: #e5f3ff;
+      border-radius: 14px;
+      padding: 10px;
+    }
+
+    .stat-label {
+      display: block;
+      font-size: 12px;
+      color: #4b5563;
+    }
+
+    .stat-value {
+      display: block;
+      margin-top: 4px;
+      font-weight: 700;
+      font-size: 18px;
+      color: #0f172a;
+    }
+
+    .info-box {
+      background: #f3f4f6;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 12px;
+    }
+
+    .info-box ul { padding-left: 18px; margin: 6px 0 0; }
+
+    /* بطاقة الملفات */
+    .files-card h2 { margin-top: 0; }
+
+    .upload-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .upload-row input[type="file"] { flex: 1; }
+
+    /* جدول الملفات */
+    .files-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+      font-size: 12px;
+    }
+
+    .files-table th,
+    .files-table td {
+      border-bottom: 1px solid #e5e7eb;
+      padding: 6px 8px;
+      text-align: right;
+    }
+
+    .files-table th {
+      background: #eff6ff;
+      font-weight: 600;
+    }
+
+    .files-table tbody tr:nth-child(even) { background: #f9fafb; }
+
+    .file-actions {
+      display: flex;
+      gap: 4px;
+    }
+
+    .file-actions button {
+      padding: 4px 8px;
+      font-size: 11px;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+    }
+
+    .btn-small-secondary { background: #e5e7eb; color: #111827; }
+    .btn-small-danger    { background: #f97373; color: #fff; }
+
+    /* الفوتر */
+    .footer {
+      text-align: center;
+      padding: 8px;
+      font-size: 11px;
+      color: #9ca3af;
+      background: #020617;
+      border-top: 1px solid #111827;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- شريط علوي -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="logo-circle">H</div>
+      <div class="logo-text">
+        <span class="logo-title">HASBUH</span>
+        <span class="logo-sub">منصّة تخزين سحابي تجريبية</span>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <button id="logoutBtn" class="btn-outline" onclick="logout()" style="display:none;">
+        خروج
+      </button>
+    </div>
+  </header>
+
+  <!-- المحتوى الأساسي -->
+  <main class="app-layout">
+
+    <!-- بطاقة تسجيل الدخول -->
+    <section id="loginCard" class="card login-card">
+      <h2>تسجيل الدخول</h2>
+      <p class="muted">
+        يمكنك استخدام أي بريد وأية كلمة مرور لتجربة الدخول، فالنظام تجريبي تعليمي فقط.
+      </p>
+
+      <label class="field-label" for="email">البريد الإلكتروني</label>
+      <input id="email" type="email" class="field-input" placeholder="example@email.com" />
+
+      <label class="field-label" for="password">كلمة المرور</label>
+      <input id="password" type="password" class="field-input" placeholder="••••••••" />
+
+      <button class="btn-primary" onclick="login()">دخول</button>
+
+      <p class="hint">
+        الفكرة: بعد تسجيل الدخول تظهر لوحة سحابية لرفع الملفات وإدارتها وحفظ بياناتها محليًا.
+      </p>
+    </section>
+
+    <!-- واجهة التطبيق بعد تسجيل الدخول -->
+    <section id="appView" class="app-grid" style="display:none;">
+
+      <!-- لوحة الإحصائيات -->
+      <section class="card stats-card">
+        <h2>لوحة التحكم</h2>
+
+        <div class="stats-grid">
+          <div class="stat-box">
+            <span class="stat-label">عدد الملفات</span>
+            <span id="filesCount" class="stat-value">0</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">إجمالي الحجم (تقريبًا)</span>
+            <span id="filesSize" class="stat-value">0 KB</span>
+          </div>
+        </div>
+
+        <div class="info-box">
+          <h3>وصف مختصر لفكرة HASBUH</h3>
+          <ul>
+            <li>منصّة سحابية تجريبية لرفع الملفات من جهاز المستخدم.</li>
+            <li>يتم حفظ بيانات الملفات (الاسم، الحجم، تاريخ الإضافة) في <code>localStorage</code>.</li>
+            <li>يمكن للمستخدم حذف الملفات من الواجهة، وتُحدّث الإحصائيات تلقائيًا.</li>
+            <li>هذا النموذج مناسب كعرض لمشروع جامعي يشرح مفهوم التخزين السحابي ولوحة التحكم.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- إدارة الملفات -->
+      <section class="card files-card">
+        <h2>ملفاتي السحابية (تجريبية)</h2>
+
+        <div class="upload-row">
+          <input type="file" id="fileInput" multiple />
+          <button class="btn-primary" onclick="uploadFiles()">رفع</button>
+        </div>
+        <p class="muted small">
+          يمكن اختيار أكثر من ملف دفعة واحدة. يتم حفظ بيانات الملفات في المتصفح فقط لأغراض العرض.
+        </p>
+
+        <table class="files-table">
+          <thead>
+            <tr>
+              <th>الاسم</th>
+              <th>الحجم</th>
+              <th>التاريخ</th>
+              <th>الإجراءات</th>
+            </tr>
+          </thead>
+          <tbody id="filesTableBody">
+            <!-- تُضاف الصفوف عبر JavaScript -->
+          </tbody>
+        </table>
+      </section>
+
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    HASBUH © نموذج تخزين سحابي تعليمي
+  </footer>
+
+  <!-- ==== JavaScript داخل نفس الملف ==== -->
+  <script>
+    const STORAGE_KEY = "hasbuh_files";
+
+    // عند تحميل الصفحة
+    document.addEventListener("DOMContentLoaded", () => {
+      const loggedIn = localStorage.getItem("hasbuh_user");
+      if (loggedIn) {
+        showAppView();
+      } else {
+        showLoginView();
+      }
+      loadFilesFromStorage();
+    });
+
+    function showLoginView() {
+      document.getElementById("loginCard").style.display = "block";
+      document.getElementById("appView").style.display = "none";
+      document.getElementById("logoutBtn").style.display = "none";
+    }
+
+    function showAppView() {
+      document.getElementById("loginCard").style.display = "none";
+      document.getElementById("appView").style.display = "grid";
+      document.getElementById("logoutBtn").style.display = "inline-flex";
+    }
+
+    // تسجيل دخول تجريبي
+    function login() {
+      const email = document.getElementById("email").value.trim();
+      const pass  = document.getElementById("password").value.trim();
+
+      if (!email || !pass) {
+        alert("من فضلك أدخل البريد الإلكتروني وكلمة المرور.");
+        return;
+      }
+      localStorage.setItem("hasbuh_user", email);
+      showAppView();
+    }
+
+    function logout() {
+      localStorage.removeItem("hasbuh_user");
+      showLoginView();
+    }
+
+    // تحميل الملفات من التخزين المحلي
+    function loadFilesFromStorage() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (!saved) {
+        renderFilesTable([]);
+        updateStats([]);
+        return;
+      }
+      try {
+        const files = JSON.parse(saved);
+        renderFilesTable(files);
+        updateStats(files);
+      } catch {
+        renderFilesTable([]);
+        updateStats([]);
+      }
+    }
+
+    function saveFilesToStorage(files) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(files));
+    }
+
+    // رفع ملفات (محاكاة)
+    function uploadFiles() {
+      const input = document.getElementById("fileInput");
+      const selectedFiles = Array.from(input.files);
+
+      if (selectedFiles.length === 0) {
+        alert("اختر ملفًا واحدًا على الأقل.");
+        return;
+      }
+
+      const saved = localStorage.getItem(STORAGE_KEY);
+      let files = [];
+      if (saved) {
+        try { files = JSON.parse(saved); } catch { files = []; }
+      }
+
+      const now = new Date();
+      const dateStr = now.toLocaleDateString("ar-SA") + " " +
+                      now.toLocaleTimeString("ar-SA",{hour:"2-digit",minute:"2-digit"});
+
+      selectedFiles.forEach(f => {
+        files.push({
+          id: Date.now().toString() + Math.random().toString(16).slice(2),
+          name: f.name,
+          size: f.size,
+          createdAt: dateStr
+        });
+      });
+
+      saveFilesToStorage(files);
+      renderFilesTable(files);
+      updateStats(files);
+      input.value = "";
+    }
+
+    function renderFilesTable(files) {
+      const tbody = document.getElementById("filesTableBody");
+      tbody.innerHTML = "";
+
+      files.forEach(file => {
+        const tr = document.createElement("tr");
+
+        const nameTd = document.createElement("td");
+        nameTd.textContent = file.name;
+
+        const sizeTd = document.createElement("td");
+        sizeTd.textContent = formatSize(file.size);
+
+        const dateTd = document.createElement("td");
+        dateTd.textContent = file.createdAt || "-";
+
+        const actionsTd = document.createElement("td");
+        const actionsDiv = document.createElement("div");
+        actionsDiv.className = "file-actions";
+
+        const fakeOpenBtn = document.createElement("button");
+        fakeOpenBtn.className = "btn-small-secondary";
+        fakeOpenBtn.textContent = "عرض (تجريبي)";
+        fakeOpenBtn.onclick = () => {
+          alert("هذا نموذج تجريبي؛ لا يتم رفع الملفات إلى خادم فعلي.\nيتم حفظ اسم الملف وحجمه فقط لأغراض الشرح.");
+        };
+
+        const deleteBtn = document.createElement("button");
+        deleteBtn.className = "btn-small-danger";
+        deleteBtn.textContent = "حذف";
+        deleteBtn.onclick = () => deleteFile(file.id);
+
+        actionsDiv.appendChild(fakeOpenBtn);
+        actionsDiv.appendChild(deleteBtn);
+        actionsTd.appendChild(actionsDiv);
+
+        tr.appendChild(nameTd);
+        tr.appendChild(sizeTd);
+        tr.appendChild(dateTd);
+        tr.appendChild(actionsTd);
+
+        tbody.appendChild(tr);
+      });
+    }
+
+    function deleteFile(id) {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (!saved) return;
+
+      let files;
+      try { files = JSON.parse(saved); } catch { return; }
+
+      const filtered = files.filter(f => f.id !== id);
+      saveFilesToStorage(filtered);
+      renderFilesTable(filtered);
+      updateStats(filtered);
+    }
+
+    function updateStats(files) {
+      const count = files.length;
+      const totalSize = files.reduce((sum,f) => sum + (f.size || 0), 0);
+      document.getElementById("filesCount").textContent = count.toString();
+      document.getElementById("filesSize").textContent  = formatSize(totalSize);
+    }
+
+    function formatSize(bytes) {
+      if (!bytes || bytes === 0) return "0 KB";
+      const kb = bytes / 1024;
+      if (kb < 1024) return kb.toFixed(1) + " KB";
+      const mb = kb / 1024;
+      return mb.toFixed(2) + " MB";
+    }
+  </script>
+</body>
+</html>
